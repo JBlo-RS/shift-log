@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Log</title>
+<meta name="theme-color" content="#356ae6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap">
+<style>
+/* VOICE: calm, professional pay dashboard — numbers first, no clutter.
+   IDEA: a payslip that fills itself in, with the tacho strip as its signature chart.
+   PICTURE: week pay counting up beside a 7-day, 24-hour shift strip with a live "now" line.
+   COLOUR and TYPE: white cards on soft grey (charcoal at night), one blue accent, violet night, green airport; Inter.
+   LAYOUT: header card with pay + stats + strip, segmented tabs, lists that rise in gently. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f8,#0e1116);--ink:light-dark(#20242a,#e8ebf0);--mute:light-dark(#7b8490,#8b95a3);
+--line:light-dark(#e7eaf0,#232a33);--card:light-dark(#ffffff,#161b22);--field:light-dark(#f8f9fb,#1c222b);--soft:light-dark(#eceff3,#1c222b);
+--blue:light-dark(#356ae6,#6b93f5);--blueD:light-dark(#2454c7,#5480ee);--day:light-dark(#356ae6,#6b93f5);--night:light-dark(#8668d9,#a08af0);--air:light-dark(#159b72,#34c296);
+--warn:light-dark(#d94c43,#f0766d);--amber:light-dark(#e2a12d,#f0b54a);--good:light-dark(#18845f,#3fcf98);
+--dayT:light-dark(#edf2ff,#1b2a4d);--dayI:light-dark(#315fc5,#9db8f8);--nightT:light-dark(#f2effb,#2a2347);--nightI:light-dark(#7456c5,#c4b5fb);--airT:light-dark(#eaf7f1,#123528);--airI:light-dark(#14835e,#6fe0b8);
+--track:light-dark(#f5f6f8,#11151b);--grid:light-dark(#e9edf2,#1f262f);--grid2:light-dark(#d5dbe3,#2e3743);
+--shadow:light-dark(0 1px 2px rgba(24,35,52,.04),0 1px 2px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden;font-feature-settings:"tnum" 1,"cv11" 1}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto}
+.sign{background:var(--card);padding:22px max(5vw,18px) 26px;box-shadow:0 1px 0 var(--line)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:750;margin:0;flex:1;letter-spacing:-.04em;display:flex;align-items:center;gap:9px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--blue);display:grid;place-items:center;flex:none}
+.logo svg{width:16px;height:16px}
+.pill{font-size:12px;padding:5px 10px;border-radius:99px;background:light-dark(#eef7f2,#12291f);color:var(--good);font-weight:650;white-space:nowrap;transition:background .3s,color .3s}
+.pill.busy{background:var(--soft);color:var(--mute)}
+.tbtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:650;padding:0 13px;transition:background .15s,border-color .15s}
+.tbtn svg{width:15px;height:15px;color:var(--blue)}
+.tbtn:hover{border-color:var(--blue)}
+.wk{display:flex;align-items:center;gap:8px;margin:22px 0 14px}
+.wk b{flex:1;font-size:15px;font-weight:650;color:var(--mute)}
+.ib{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:500;padding:0 12px;transition:background .15s,transform .1s}
+.ib:hover,.btn:hover{background:var(--field)}.ib:active{transform:scale(.96)}.ib.sm{font-size:13px;font-weight:650}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:stretch}
+.paycard{display:flex;flex-direction:column}
+.bt{display:block;font-size:11px;font-weight:650;color:var(--mute);letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.big{font-size:clamp(44px,8vw,62px);font-weight:760;line-height:1;white-space:nowrap;letter-spacing:-.055em}
+.delta{font-size:13px;font-weight:650;margin-top:8px;min-height:20px;color:var(--mute)}
+.delta.up{color:var(--good)}.delta.down{color:var(--mute)}
+.split{display:flex;height:6px;border-radius:9px;overflow:hidden;background:var(--soft);margin-top:12px;gap:2px}
+.split i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#sTax{background:var(--blue)}#sFree{background:var(--air)}
+.sub{font-size:13px;color:var(--mute);margin-top:7px}.sub span{white-space:nowrap}.sub b{color:var(--ink);font-weight:650}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:auto;padding-top:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px}
+.stat small{display:block;font-size:12px;color:var(--mute)}.stat b{font-size:18px;font-weight:700;white-space:nowrap;letter-spacing:-.025em}
+.hbar{height:5px;border-radius:9px;background:var(--soft);margin-top:8px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--blue);animation:grow .8s cubic-bezier(.2,.8,.2,1) both}.hbar.over i{background:var(--warn)}
+.tacho{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px 16px 12px}
+.tachoh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.tachoh b{font-size:13px;font-weight:650}.tachoh span{font-size:12px;color:var(--mute)}
+.trow{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:9px;height:29px}
+.trow span{font-size:12px;font-weight:600;color:var(--mute)}.trow.today span{color:var(--blue);font-weight:750}
+.track{position:relative;height:17px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px calc(100%/24)),var(--track)}
+.track::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(25% - 1px),var(--grid2) 0 25%,transparent 0 calc(50% - 1px),var(--grid2) 0 50%,transparent 0 calc(75% - 1px),var(--grid2) 0 75%,transparent 0)}
+.trow.today .track{box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 35%,transparent)}
+.seg{position:absolute;top:2px;bottom:2px;border-radius:4px;border:0;padding:0;transform-origin:left;animation:sweep .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--r,0)*45ms)}
+.seg.day{background:var(--day)}.seg.night{background:var(--night)}.seg.air{background:var(--air)}
+.seg:hover{filter:brightness(1.1)}
+.now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn);border-radius:2px;z-index:1}
+.now::before{content:"";position:absolute;top:-3px;left:-2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.ticks{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;font-size:10px;color:var(--mute)}.ticks div{display:flex;justify-content:space-between}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin-top:9px;color:var(--mute)}.key i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+main{padding:24px max(5vw,18px) 110px}
+.tabs{display:flex;gap:4px;margin:0 0 22px;overflow-x:auto;padding:4px;background:var(--soft);border-radius:12px;width:max-content;max-width:100%;scrollbar-width:none;position:relative}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;border-radius:9px;padding:9px 14px;min-height:38px;font-size:13px;font-weight:650;color:var(--mute);white-space:nowrap;position:relative;z-index:1;transition:color .2s}
+.tab[aria-pressed=true]{color:var(--ink)}
+.tabind{position:absolute;top:4px;bottom:4px;left:0;border-radius:9px;background:var(--card);box-shadow:0 1px 3px rgba(24,35,52,.12);transition:transform .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1)}
+h2{font-size:21px;letter-spacing:-.035em;margin:6px 0 14px;line-height:1.2;font-weight:720}
+.list{display:grid;gap:9px}
+.list>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),12)*35ms)}
+.sh{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:13px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--grid2);border-radius:13px;padding:13px 15px;text-align:left;width:100%;position:relative;box-shadow:var(--shadow);transition:border-color .15s,transform .15s,box-shadow .15s}
+button.sh:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(24,35,52,.08)}
+.sh.day{border-left-color:var(--day)}.sh.night{border-left-color:var(--night)}.sh.air{border-left-color:var(--air)}
+.sh.istoday{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent)}
+.dt{text-align:center;line-height:1.05}.dt b{display:block;font-size:22px;font-weight:750;letter-spacing:-.04em}.dt small{font-size:11px;color:var(--mute)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-right:7px;white-space:nowrap}
+.chip.day{background:var(--dayT);color:var(--dayI)}.chip.night{background:var(--nightT);color:var(--nightI)}.chip.air{background:var(--airT);color:var(--airI)}
+.tm{font-weight:600;white-space:nowrap}
+.meta{font-size:12px;color:var(--mute);margin-top:4px}
+.pay{text-align:right;font-weight:720;font-size:16px;white-space:nowrap;letter-spacing:-.02em}.pay small{display:block;font-weight:600;font-size:11px;color:var(--air)}
+.empty{border:1px dashed var(--grid2);border-radius:14px;padding:30px;text-align:center;color:var(--mute);background:var(--card)}
+.note{background:light-dark(#fff8e5,#2a2312);border:1px solid light-dark(#f3e5bd,#4a3d1a);color:light-dark(#705b25,#e9cf86);border-radius:11px;padding:10px 13px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.lnk{background:none;border:0;text-decoration:underline;font-weight:700;padding:6px 0;min-height:40px;color:inherit}
+.fab{position:fixed;right:max(5vw,18px);bottom:max(20px,env(safe-area-inset-bottom));height:54px;padding:0 21px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 22px color-mix(in srgb,var(--blue) 35%,transparent);z-index:5;transition:transform .2s,background .15s}
+.fab:hover{background:var(--blueD)}.fab:active{transform:scale(.96)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;color:var(--mute)}
+input,select,textarea{width:100%;font-size:15px;margin-top:5px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:45px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--blue) 15%,transparent);border-color:var(--blue)}
+textarea{min-height:70px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:400}.chk input{width:20px;min-height:20px;margin:0;accent-color:var(--blue)}
+.ftype{font-weight:650;border-left-width:4px}.ftype.day{border-left-color:var(--day)}.ftype.night{border-left-color:var(--night)}.ftype.air{border-left-color:var(--air)}
+.tsel{width:auto;min-height:32px;padding:3px 26px 3px 9px;margin:0 7px 0 0;font-size:12px;font-weight:700;border-radius:7px;border:0}
+.tsel.day{background:var(--dayT);color:var(--dayI)}.tsel.night{background:var(--nightT);color:var(--nightI)}.tsel.air{background:var(--airT);color:var(--airI)}
+.form{display:grid;gap:14px}
+.sheetbg{position:fixed;inset:0;background:rgba(10,14,20,.45);backdrop-filter:blur(3px);z-index:10;display:none}.sheetbg.open{display:block;animation:fade .2s both}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:20px max(5vw,18px) 30px;max-width:640px;margin:0 auto;box-shadow:0 -12px 40px rgba(20,28,40,.14);animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+.sheet::before{content:"";display:block;width:38px;height:4px;border-radius:4px;background:var(--grid2);margin:-8px auto 12px}
+.sheet h2{display:flex;justify-content:space-between;align-items:center}
+.x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:20px}
+.preview{background:var(--field);border:1px solid var(--line);font-weight:650;color:var(--ink);border-radius:12px;padding:13px 15px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px}
+.preview b{font-size:23px;font-weight:750;white-space:nowrap;letter-spacing:-.03em}
+.btns{display:flex;gap:9px;flex-wrap:wrap}
+.btn{min-height:46px;border-radius:10px;padding:0 17px;font-weight:650;font-size:14px;border:1px solid var(--line);background:var(--card);transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff;flex:1}.btn.p:hover{background:var(--blueD)}
+.btn.d{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:var(--card)}
+.wkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 15px;text-align:left;width:100%;transition:transform .15s}
+.wkrow:hover{transform:translateY(-1px)}.wkrow b{font-size:14px}.wkrow .pay{grid-row:span 2;align-self:center}
+.set{display:grid;gap:14px;max-width:560px}.hint{font-size:12px;color:var(--mute);margin:4px 0 0}.err{color:var(--warn);font-size:13px;font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.steps{margin:0 0 12px;padding-left:20px}.steps li{margin:5px 0}
+.drop{display:block;border:1px dashed var(--grid2);border-radius:13px;padding:22px;text-align:center;cursor:pointer;background:var(--field);color:var(--ink);transition:border-color .15s,background .15s}
+.drop:hover{border-color:var(--blue)}.drop b{display:block;font-size:16px}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.lim .limh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.lim b{white-space:nowrap}.lim small{color:var(--mute);font-weight:400}
+.lb{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:5px}.lb i{display:block;height:100%;background:var(--air);animation:grow .9s cubic-bezier(.2,.8,.2,1) both}.lb.near i{background:var(--amber)}.lb.over i{background:var(--warn)}
+.rule{border:1px solid var(--line);border-left:3px solid var(--warn);background:var(--card);border-radius:9px;padding:9px 12px;margin-bottom:8px;animation:rise .4s both}.rule.chk{border-left-color:var(--amber)}
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.ov .stat b{font-size:20px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:18px}
+.chart button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border:0;background:none;padding:0;position:relative}
+.chart i{display:block;border-radius:5px 5px 2px 2px;background:var(--blue);opacity:.35;transform-origin:bottom;animation:rise-y .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*30ms);transition:opacity .15s}
+.chart button:hover i,.chart button.cur i{opacity:1}
+.chart em{position:absolute;bottom:calc(var(--h) + 4px);left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;font-weight:700;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .15s}
+.chart button:hover em,.chart button.cur em{opacity:1}
+.cx{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:6px}
+.avgline{position:relative}
+.anim-l{animation:inL .3s cubic-bezier(.2,.8,.2,1) both}.anim-r{animation:inR .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+@keyframes sweep{from{transform:scaleX(0);opacity:.3}}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+@keyframes rise-y{from{transform:scaleY(0)}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes fade{from{opacity:0}}
+@keyframes inL{from{transform:translateX(-14px);opacity:.2}}
+@keyframes inR{from{transform:translateX(14px);opacity:.2}}
+@media(max-width:720px){.sign{padding-top:18px;padding-bottom:20px}.hero{grid-template-columns:minmax(0,1fr);gap:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tacho{padding:13px}.wk{margin:18px 0 12px}main{padding-top:18px}.tabs{width:100%;margin-bottom:18px}.tab{padding:8px 11px;font-size:12px}.big{font-size:52px}}
+@media(max-width:480px){.stats{gap:7px}.stat{padding:10px 9px}.stat b{font-size:16px}.stat small{font-size:11px}.trow,.ticks{grid-template-columns:28px minmax(0,1fr);gap:6px}.sh{grid-template-columns:40px minmax(0,1fr) auto;gap:9px;padding:11px 10px}.chip{margin-right:4px;font-size:10px}.pay{font-size:14px}.meta{font-size:11px}.row{grid-template-columns:1fr}.ov{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ov .stat b{font-size:15px}.fab{right:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="sign"><div class="wrap">
+  <div class="top"><h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.6"/></svg></span>Shift Log</h1><span class="pill" id="status">Ready</span>
+  <button class="tbtn" id="gotacho"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>Import tacho file</button></div>
+  <div class="wk"><button class="ib" id="prev" aria-label="Previous week">‹</button><b id="wklabel"></b><button class="ib sm" id="thisw">This week</button><button class="ib" id="next" aria-label="Next week">›</button></div>
+  <div class="hero" id="hero">
+    <div class="paycard">
+      <span class="bt">Week pay</span>
+      <div class="big" id="total">£0.00</div>
+      <div class="delta" id="delta"></div>
+      <div class="split" aria-hidden="true"><i id="sTax"></i><i id="sFree"></i></div>
+      <div class="sub" id="split"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="tacho" aria-label="When each shift ran this week">
+      <div class="tachoh"><b>When you worked</b><span id="tsum"></span></div>
+      <div id="rows"></div>
+      <div class="ticks"><span></span><div><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+      <div class="key"><span><i style="background:var(--day)"></i>Day</span><span><i style="background:var(--night)"></i>Night</span><span><i style="background:var(--air)"></i>Airport night</span></div>
+    </div>
+  </div>
+</div></header>
+<main><div class="wrap">
+  <div class="tabs" role="toolbar" id="tabs"><span class="tabind" id="tabind" aria-hidden="true"></span>
+    <button class="tab" data-v="tacho" aria-pressed="false">Import tacho</button>
+    <button class="tab" data-v="week" aria-pressed="true">This week's shifts</button>
+    <button class="tab" data-v="hours" aria-pressed="false">Hours &amp; rules</button>
+    <button class="tab" data-v="history" aria-pressed="false">All weeks</button>
+    <button class="tab" data-v="settings" aria-pressed="false">Rates &amp; export</button>
+  </div>
+  <section id="view"></section>
+</div></main>
+<button class="fab" id="add">+ Add shift</button>
+<div class="sheetbg" id="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ftitle" id="sheet"></div></div>
+
+<script type="application/json" id="state">{"rev":1,"set":{"day":15,"night":20,"nh":10,"air":43,"bu":true,"limit":60},"shifts":[]}</script>
+<script>
+{
+const SNAP=(()=>{const r=document.documentElement.cloneNode(true);for(const a of [...r.attributes])if(a.name!=='lang')r.removeAttribute(a.name);r.querySelectorAll('script[src],style[media="not all"]').forEach(n=>n.remove());return '<!DOCTYPE html>\n'+r.outerHTML})();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>'£'+(Math.round(n*100)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const mon=s=>{const d=pd(s);return addD(s,-((d.getDay()+6)%7))};
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TN={day:'Day',night:'Night',air:'Airport night'};
+const fmtD=(s,o)=>pd(s).toLocaleDateString('en-GB',o);
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const TODAY=ds(new Date());
+
+let S=JSON.parse($('state').textContent);
+try{const l=JSON.parse(localStorage.getItem('shiftlog')||'null');if(l&&l.rev>S.rev)S=l}catch(e){}
+let wk=mon(TODAY),view=S.shifts.some(s=>!s.sample)?'week':'tacho',art=null,timer=null;
+
+function calc(s){
+  const r=s.r||S.set;let a=mins(s.start),b=mins(s.end);if(b<=a)b+=1440;
+  const dur=(b-a)/60,worked=Math.max(0,dur-(+s.brk||0)/60);
+  let tax=s.type==='day'?(r.bu?worked:dur)*r.day:r.night*r.nh;
+  tax+=+s.extra||0;
+  const free=s.type==='air'?r.air:0;
+  return{a,b,dur,worked,tax,free,total:tax+free};
+}
+function weekShifts(w){const e=addD(w,6);return S.shifts.filter(s=>s.date>=w&&s.date<=e).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start))}
+function sum(list){return list.reduce((t,s)=>{const c=calc(s);t.tax+=c.tax;t.free+=c.free;t.h+=c.worked;t.mi+=+s.miles||0;t.fu+=+s.fuel||0;return t},{tax:0,free:0,h:0,mi:0,fu:0})}
+const hrs=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+(m%60?' '+pad(m%60)+'m':'')};
+
+function setStatus(t){const p=$('status');p.textContent=t;p.classList.toggle('busy',/…/.test(t))}
+function save(){
+  S.rev=Date.now();
+  try{localStorage.setItem('shiftlog',JSON.stringify(S))}catch(e){}
+  render();
+  if(!art){setStatus('Saved');return}
+  setStatus('Saving…');clearTimeout(timer);
+  timer=setTimeout(async()=>{
+    const js=JSON.stringify(S).replace(/</g,'\\u003c');
+    const open='<script type="application/json" id="state">',i=SNAP.indexOf(open),j=SNAP.indexOf('<\/script>',i);
+    try{await art.publish(SNAP.slice(0,i+open.length)+js+SNAP.slice(j));setStatus('Saved')}
+    catch(e){setStatus(e&&e.code==='conflict'?'Updated elsewhere':'Saved in this browser only')}
+  },1200);
+}
+
+let shown=0,anim=0;
+function countTo(el,to){
+  cancelAnimationFrame(anim);const from=shown,t0=performance.now(),D=700;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to-from)<0.005){shown=to;el.textContent=gbp(to);return}
+  const step=t=>{const k=Math.min(1,(t-t0)/D),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=gbp(v);if(k<1)anim=requestAnimationFrame(step);else shown=to};
+  anim=requestAnimationFrame(step);
+}
+function renderHead(){
+  const e=addD(wk,6);
+  $('wklabel').textContent=fmtD(wk,{day:'numeric',month:'short'})+' – '+fmtD(e,{day:'numeric',month:'short',year:'numeric'});
+  $('thisw').style.visibility=wk===mon(TODAY)?'hidden':'visible';
+  const L=weekShifts(wk),t=sum(L),lim=+S.set.limit||60,pc=Math.min(100,t.h/lim*100),tot=t.tax+t.free;
+  countTo($('total'),tot);
+  const pt=sum(weekShifts(addD(wk,-7))),ptot=pt.tax+pt.free,dl=$('delta'),df=tot-ptot;
+  if(!L.length){dl.className='delta';dl.textContent='No shifts logged this week'}
+  else if(ptot<=0){dl.className='delta';dl.textContent='Nothing logged the week before'}
+  else{dl.className='delta '+(df>=0?'up':'down');dl.textContent=(df>=0?'▲ ':'▼ ')+gbp(Math.abs(df))+(df>=0?' more':' less')+' than last week'}
+  $('sTax').style.width=(tot?t.tax/tot*100:0)+'%';$('sFree').style.width=(tot?t.free/tot*100:0)+'%';
+  $('split').innerHTML='<span><i class="dot" style="background:var(--blue)"></i><b>'+gbp(t.tax)+'</b> taxable</span> · <span><i class="dot" style="background:var(--air)"></i><b>'+gbp(t.free)+'</b> tax-free</span>';
+  const drv=L.reduce((a,s)=>a+(+s.drv||0),0);
+  $('stats').innerHTML=`<div class="stat"><small>Hours worked</small><b>${hrs(t.h)}</b><div class="hbar ${t.h>lim?'over':''}"><i style="width:${pc}%"></i></div></div><div class="stat"><small>Driving</small><b>${drv?hrs(drv/60):'–'}</b></div><div class="stat"><small>Shifts</small><b>${L.length}</b></div><div class="stat"><small>Miles</small><b>${Math.round(t.mi).toLocaleString('en-GB')}</b></div>`;
+  $('tsum').textContent=L.length?hrs(t.h)+' across '+L.length+' shift'+(L.length===1?'':'s'):'';
+  const near=S.shifts.filter(s=>s.date>=addD(wk,-1)&&s.date<=e);
+  const nowD=new Date(),nowM=nowD.getHours()*60+nowD.getMinutes();
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=addD(wk,i);let segs='';
+    for(const s of near){
+      const c=calc(s),off=Math.round((pd(s.date)-pd(d))/864e5)*1440,a=c.a+off,b=c.b+off,lo=Math.max(0,a),hi=Math.min(1440,b);
+      if(hi>lo)segs+=`<button class="seg ${s.type}" data-id="${esc(s.id)}" style="left:${lo/14.4}%;width:${(hi-lo)/14.4}%;--r:${i}" aria-label="${TN[s.type]} shift ${esc(s.start)} to ${esc(s.end)}"></button>`;
+    }
+    if(d===TODAY)segs+=`<span class="now" style="left:${nowM/14.4}%" title="Now"></span>`;
+    html+=`<div class="trow ${d===TODAY?'today':''}"><span>${DN[i]}</span><div class="track">${segs}</div></div>`;
+  }
+  $('rows').innerHTML=html;
+}
+function moveTab(){const ind=$('tabind'),b=document.querySelector('.tab[aria-pressed=true]');if(!ind||!b)return;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function slide(dir){for(const el of [$('hero'),$('view')]){el.classList.remove('anim-l','anim-r');void el.offsetWidth;el.classList.add(dir<0?'anim-l':'anim-r')}}
+
+function card(s,i){
+  const c=calc(s);
+  return `<button class="sh ${s.type}${s.date===TODAY?' istoday':''}" data-id="${esc(s.id)}" style="--i:${i||0}"><div class="dt"><small>${fmtD(s.date,{weekday:'short'})}</small><b>${pd(s.date).getDate()}</b></div>
+  <div><div><span class="chip ${s.type}">${TN[s.type]}</span><span class="tm">${esc(s.start)}–${esc(s.end)}</span></div>
+  <div class="meta">${hrs(c.worked)} worked${s.drv?' · '+hrs(s.drv/60)+' driving':''}${+s.miles?' · '+esc(s.miles)+' mi':''}${+s.fuel?' · '+esc(s.fuel)+' L':''}${s.reg?' · '+esc(s.reg):''}${s.notes?' · '+esc(s.notes):''}</div></div>
+  <div class="pay">${gbp(c.tax)}${c.free?'<small>+'+gbp(c.free)+' tax-free</small>':''}</div></button>`;
+}
+
+function renderView(){
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));requestAnimationFrame(moveTab);
+  const v=$('view');const hasSample=S.shifts.some(s=>s.sample);
+  const sampleNote=hasSample?`<div class="note"><span>The two shifts marked as examples show how pay is worked out.</span><button class="lnk" id="clrs">Remove examples</button></div>`:'';
+  if(view==='tacho'){
+    v.innerHTML=`<h2>Import from your tacho</h2><div class="card">
+    <ol class="steps"><li>In the truck, open <b>Driver Card Reader Pro+</b> and download your driver card.</li><li>Save or share the <b>.DDD</b> file to your phone.</li><li>Pick it below. Every shift is read off the card, including times, breaks, miles and reg. Shifts already in your log are skipped.</li></ol>
+    <label class="drop"><b>Choose tacho file</b><span class="meta">.DDD driver card file</span><input type="file" id="ddd"></label>
+    <div id="tprev"></div></div>`;
+    if(T)drawT();
+  }else if(view==='week'){
+    const L=weekShifts(wk);
+    v.innerHTML=sampleNote+`<h2>${L.length?'Shifts this week':'No shifts logged this week'}</h2>`+(L.length?`<div class="list">${L.map((s,i)=>card(s,i)).join('')}</div>`:`<div class="empty">Tap <b>+ Add shift</b> after each shift. Pay, hours and miles add up automatically.</div>`);
+  }else if(view==='hours'){
+    const H=S.hours;
+    if(!H){v.innerHTML='<h2>Hours &amp; rules</h2><div class="empty">Import a tacho file to see your driving hours and any rule breaks.</div>';return}
+    const wkKey=Object.keys(H.weeks).find(x=>ds(new Date(+x*6e4))===wk),W=wkKey?H.weeks[wkKey]:{drv:0,work:0},
+      pk=Object.keys(H.weeks).find(x=>ds(new Date(+x*6e4))===addD(wk,-7)),P=pk?H.weeks[pk]:{drv:0,work:0};
+    const bar=(label,val,lim)=>{const pc=Math.min(100,val/lim*100);return `<div class="lim"><div class="limh"><span>${label}</span><b>${hrs(val/60)} <small>of ${lim/60}h</small></b></div><div class="lb ${val>lim?'over':val>lim*.85?'near':''}"><i style="width:${pc}%"></i></div></div>`};
+    const fd=m=>new Date(m*6e4).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    const ft=m=>{const d=new Date(m*6e4);return pad(d.getHours())+':'+pad(d.getMinutes())};
+    const inf=H.items.filter(o=>o.sev==='inf'),chk=H.items.filter(o=>o.sev==='chk');
+    const item=o=>`<div class="rule ${o.sev}"><div><b>${esc(o.rule)}</b><span class="meta"> · ${fd(o.at)}</span></div><div class="meta">${esc(o.detail)}</div></div>`;
+    v.innerHTML=`<h2>Hours &amp; rules</h2>
+    <p class="meta" style="margin-top:0">Week of ${fmtD(wk,{day:'numeric',month:'short'})}. Use ‹ › at the top to change week. Card data to ${fd(H.to)}.</p>
+    <div class="card" style="display:grid;gap:12px">${bar('Driving this week',W.drv,56*60)}${bar('Driving this fortnight',W.drv+P.drv,90*60)}${bar('Working time this week',W.work,60*60)}${bar('Average working week (last 17 weeks)',H.avg,48*60)}</div>
+    ${H.sus.length?`<h2 style="margin-top:22px">Tacho left on the wrong mode?</h2>${H.sus.map(s=>`<div class="rule inf"><div><b>${hrs((s[1]-s[0])/60)} of ${s[2]===2?'other work':'availability'}</b><span class="meta"> · ${fd(s[0])} ${ft(s[0])} to ${fd(s[1])} ${ft(s[1])}</span></div><div class="meta">Looks like the card was left in on ${s[2]===2?'work':'availability'} instead of rest. I've treated it as rest here, but on the card it counts as work, which would also break the daily rest rule. Worth telling your transport office so they can note it.</div></div>`).join('')}`:''}
+    <h2 style="margin-top:22px">${inf.length?inf.length+' possible infringement'+(inf.length===1?'':'s'):'No infringements found'}</h2>
+    ${inf.length?inf.map(item).join(''):'<p class="meta">Nothing broke the driving, break or rest rules in the card data checked.</p>'}
+    ${chk.length?`<h2 style="margin-top:22px">${chk.length} thing${chk.length===1?'':'s'} to check</h2><p class="meta" style="margin-top:0">Allowed, but with conditions attached.</p>${chk.map(item).join('')}`:''}
+    <p class="hint" style="margin-top:18px">Checked from your card against the GB drivers' hours rules (daily and weekly driving, 4h 30m breaks, daily and weekly rest) and road transport working time rules (60-hour week, 48-hour average, breaks, night work). This is a guide, not an official analysis: it only sees what's on your card, and doesn't know about ferry or train crossings, emergencies, or exemptions. Your company's tacho analysis is the official record.</p>`;
+  }else if(view==='history'){
+    const ws=[...new Set(S.shifts.map(s=>mon(s.date)))].sort().reverse();
+    if(!ws.length){v.innerHTML=sampleNote+'<h2>All weeks</h2><div class="empty">Nothing logged yet.</div>';return}
+    const W=ws.map(w=>{const L=weekShifts(w),t=sum(L);return{w,L,t,tot:t.tax+t.free}});
+    const ty=(()=>{const d=pd(TODAY),y=d.getFullYear(),st=new Date(y,3,6);return ds(d>=st?st:new Date(y-1,3,6))})();
+    const tyS=S.shifts.filter(s=>s.date>=ty),tyT=sum(tyS),avg=W.reduce((a,x)=>a+x.tot,0)/W.length,best=W.reduce((a,x)=>x.tot>a.tot?x:a,W[0]);
+    const last=[];for(let k=15;k>=0;k--){const w=addD(mon(TODAY),-7*k);const f=W.find(x=>x.w===w);last.push({w,tot:f?f.tot:0})}
+    const mx=Math.max(...last.map(x=>x.tot),1);
+    const chart=`<div class="card" style="margin-bottom:14px"><div class="tachoh"><b>Last 16 weeks</b><span>tap a bar to open that week</span></div><div class="chart">${last.map((x,i)=>{const hp=x.tot/mx*100;return `<button data-w="${x.w}" class="${x.w===wk?'cur':''}" aria-label="Week of ${fmtD(x.w,{day:'numeric',month:'short'})}: ${gbp(x.tot)}" style="--h:${hp}%"><em>${x.tot?'£'+Math.round(x.tot):''}</em><i style="height:${Math.max(x.tot?3:0,hp)}%;--i:${i}"></i></button>`}).join('')}</div><div class="cx"><span>${fmtD(last[0].w,{day:'numeric',month:'short'})}</span><span>This week</span></div></div>`;
+    const rows=W.map((x,i)=>`<button class="wkrow" data-w="${x.w}" style="--i:${i}"><b>w/c ${fmtD(x.w,{day:'numeric',month:'short',year:'numeric'})}</b><div class="pay">${gbp(x.tot)}${x.t.free?'<small>incl. '+gbp(x.t.free)+' tax-free</small>':''}</div><span class="meta">${x.L.length} shift${x.L.length===1?'':'s'} · ${hrs(x.t.h)} · ${Math.round(x.t.mi)} mi</span></button>`).join('');
+    v.innerHTML=sampleNote+`<h2>Earnings</h2><div class="ov"><div class="stat"><small>Tax year so far</small><b>${gbp(tyT.tax+tyT.free)}</b></div><div class="stat"><small>Average week</small><b>${gbp(avg)}</b></div><div class="stat"><small>Best week</small><b>${gbp(best.tot)}</b></div></div>${chart}<h2>All weeks</h2><div class="list">${rows}</div>`;
+  }else{
+    const s=S.set;
+    v.innerHTML=`<h2>Rates</h2><form class="set" id="setf">
+    <div class="row"><label>Day rate (£/hour)<input name="day" type="number" step="0.01" min="0" inputmode="decimal" value="${s.day}"></label>
+    <label>Night rate (£/hour)<input name="night" type="number" step="0.01" min="0" inputmode="decimal" value="${s.night}"></label></div>
+    <div class="row"><label>Night shift paid hours<input name="nh" type="number" step="0.25" min="0" inputmode="decimal" value="${s.nh}"></label>
+    <label>Airport night allowance (£, tax-free)<input name="air" type="number" step="0.01" min="0" inputmode="decimal" value="${s.air}"></label></div>
+    <label class="chk"><input name="bu" type="checkbox" ${s.bu?'checked':''}>Breaks are unpaid on day shifts</label>
+    <label>Weekly hours warning<input name="limit" type="number" min="1" value="${s.limit}"><p class="hint">The hours bar turns red above this. Road transport working-time rules allow up to 60 hours in a single week, averaging 48.</p></label>
+    <p class="hint">New rates apply to shifts you add from now on. Shifts already logged keep the rates they were saved with.</p>
+    <div class="btns"><button class="btn p" type="submit">Save rates</button></div><span class="meta" id="setmsg"></span></form>
+    <h2 style="margin-top:28px">Export</h2><p class="meta">Every shift as a spreadsheet file, for your accounts or to check against a payslip.</p>
+    <div class="btns"><button class="btn" id="csv">Download CSV</button><button class="btn" id="copy">Copy as CSV</button></div>
+    <h2 style="margin-top:28px">Backup</h2><p class="meta">Your shifts are stored on this phone only. Save a backup now and then, and you can restore it on a new phone or if the app's data is ever cleared.</p>
+    <div class="btns"><button class="btn" id="backup">Save backup</button><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer">Restore backup<input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div><span class="meta" id="expmsg"></span>`;
+  }
+}
+function render(){renderHead();renderView()}
+
+function dlFile(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function csv(){
+  const h=['Date','Type','Start','End','Break mins','Hours worked','Taxable pay','Tax-free','Total','Miles','Fuel L','Reg','Notes'];
+  const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  return [h,...[...S.shifts].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(s=>{const c=calc(s);return[s.date,TN[s.type],s.start,s.end,s.brk,c.worked.toFixed(2),c.tax.toFixed(2),c.free.toFixed(2),c.total.toFixed(2),s.miles,s.fuel,s.reg,s.notes]})].map(r=>r.map(q).join(',')).join('\n');
+}
+
+/* ---------- tacho (.DDD driver card) import ---------- */
+let T=null;
+function parseDDD(buf){
+  const u=new Uint8Array(buf),B={};let i=0;
+  while(i+5<=u.length){const k=((u[i]<<8)|u[i+1]).toString(16).padStart(4,'0')+'_'+u[i+2],ln=(u[i+3]<<8)|u[i+4];B[k]=u.subarray(i+5,i+5+ln);i+=5+ln}
+  const a=B['0504_2']||B['0504_0'];if(!a||a.length<16)throw new Error('noact');
+  const be=(x,o,n)=>{let v=0;for(let k=0;k<n;k++)v=v*256+x[o+k];return v};
+  const oldest=be(a,0,2),newest=be(a,2,2),buf2=a.subarray(4),N=buf2.length;
+  const rd=(p,n)=>{const r=new Uint8Array(n);for(let k=0;k<n;k++)r[k]=buf2[(p+k)%N];return r};
+  const recs=[];let p=newest;
+  for(let guard=0;guard<2000;guard++){
+    const hdr=rd(p,4),prev=be(hdr,0,2),len=be(hdr,2,2);
+    if(len<12||len>N)break;
+    const r=rd(p,len),day=Math.floor(be(r,4,4)/60);const ch=[];
+    for(let k=12;k+1<len;k+=2)ch.push(be(r,k,2));
+    recs.push({day,ch});
+    if(p===oldest||prev===0)break;p=(p-prev+N)%N;
+  }
+  recs.reverse();
+  const seg=[];
+  for(const{day,ch}of recs)ch.forEach((c,j)=>{const t=c&0x7ff,e=j+1<ch.length?(ch[j+1]&0x7ff):1440,act=(c>>11)&3;if(e<=t)return;const L=seg[seg.length-1];if(L&&L[1]===day+t&&L[2]===act)L[1]=day+e;else seg.push([day+t,day+e,act])});
+  const lastEnd0=recs.length?recs[recs.length-1].day+1440:0;
+  const sus=[];for(const g of seg)if((g[2]===1||g[2]===2)&&g[1]-g[0]>=360&&g[1]<lastEnd0){sus.push([g[0],g[1],g[2]]);g[2]=0}
+  const sh=[];let cur=null;
+  for(const[s,e,act]of seg){
+    if(act===0)continue;
+    if(cur&&s-cur.e<360){cur.brk+=s-cur.e;cur.e=e}else{if(cur)sh.push(cur);cur={s,e,brk:0}}
+  }
+  if(cur)sh.push(cur);
+  const lastEnd=recs.length?recs[recs.length-1].day+1440:0;
+  const done=sh.filter(x=>x.e<lastEnd);
+  const vb=B['0505_2']?[B['0505_2'],48]:B['0505_0']?[B['0505_0'],31]:null,veh=[];
+  if(vb){const[d,sz]=vb;for(let o=2;o+sz<=d.length;o+=sz){const ob=be(d,o,3),oe=be(d,o+3,3),f=be(d,o+6,4),l=be(d,o+10,4);if(!f||oe===0xFFFFFF||oe<ob)continue;
+    let reg='';for(let k=o+16;k<o+29;k++)reg+=String.fromCharCode(d[k]);veh.push({f:f/60,l:l/60,km:oe-ob,reg:reg.trim().replace(/[^A-Z0-9 ]/gi,'')})}}
+  const res=done.map(x=>{const vs=veh.filter(v=>v.f<x.e&&v.l>x.s);return{...x,km:vs.reduce((t,v)=>t+v.km,0),reg:(vs[vs.length-1]||{}).reg||''}});
+  res.seg=seg;res.sus=sus;return res;
+}
+/* ---------- drivers' hours & working time checks (from card data) ---------- */
+function checkRules(seg,sh){
+  const out=[],M=60,add=(at,rule,sev,detail)=>out.push({at,rule,sev,detail});
+  const hm=m=>Math.floor(m/60)+'h'+(m%60?' '+String(Math.round(m%60)).padStart(2,'0')+'m':'');
+  const inS=(x,s)=>seg.filter(g=>g[1]>x.s&&g[0]<x.e).map(g=>[Math.max(g[0],x.s),Math.min(g[1],x.e),g[2]]);
+  const wkOf=m=>{const d=new Date(m*6e4),dow=(d.getUTCDay()+6)%7;return Math.floor(m/1440)*1440-dow*1440};
+  const weeks={},ext={};let reduced=0,lastWeekly=null;
+  sh.forEach((x,i)=>{
+    const S=inS(x,0);let drv=0,work=0;
+    // 1. continuous driving: 4h30 then 45m break (or 15m + 30m)
+    let d=0,first15=false,flagged=false;
+    for(const[a,b,t]of S){const L=b-a;
+      if(t===0){if(L>=45||(first15&&L>=30)){d=0;first15=false;flagged=false}else if(L>=15)first15=true}
+      else if(t===3){d+=L;if(d>270&&!flagged){flagged=true;add(a,'Driving without a break','inf',`Drove ${hm(d)} before taking 45 minutes of breaks (limit 4h 30m)`)}}}
+    for(const[a,b,t]of S){if(t===3)drv+=b-a;if(t===2||t===3)work+=b-a}
+    x.drv=drv;x.wk=work;
+    const wk=wkOf(x.s);weeks[wk]=weeks[wk]||{drv:0,work:0};weeks[wk].drv+=drv;weeks[wk].work+=work;
+    // 2. daily driving: 9h, or 10h twice a week
+    if(drv>600)add(x.s,'Daily driving','inf',`${hm(drv)} driving in one day (limit 10h)`);
+    else if(drv>540){ext[wk]=(ext[wk]||0)+1;if(ext[wk]>2)add(x.s,'Daily driving','inf',`${hm(drv)} driving: third 10-hour day this week (only two allowed)`)}
+    // 3. working time breaks (Road Transport Working Time rules)
+    let run=0,brk15=0,ranOver=false;
+    for(const[a,b,t]of S){const L=b-a;if(t===0){if(L>=15){brk15+=L;run=0}}else if(t===2||t===3){run+=L;if(run>360&&!ranOver){ranOver=true;add(a,'Working without a break','inf','Worked more than 6 hours without a break of at least 15 minutes')}}}
+    if(work>540&&brk15<45)add(x.s,'Working time breaks','inf',`${hm(work)} worked with only ${brk15}m of breaks (45m needed over 9 hours)`);
+    else if(work>360&&brk15<30)add(x.s,'Working time breaks','inf',`${hm(work)} worked with only ${brk15}m of breaks (30m needed over 6 hours)`);
+    // 4. night work: max 10h working if any work between midnight and 4am
+    const night=S.some(([a,b,t])=>(t===2||t===3)&&[...Array(Math.ceil((b-a)/15))].some((_,k)=>{const m=(a+k*15)%1440;return m<240}));
+    if(night&&work>600)add(x.s,'Night work','chk',`${hm(work)} worked on a night shift (limit 10h unless your contract or a workforce agreement allows more)`);
+    // 5. daily rest within 24h of shift start: 11h, or 9h reduced up to 3 times between weekly rests
+    const nx=sh[i+1];if(nx){
+      const gap=nx.s-x.e;
+      if(gap>=1440){
+        if(lastWeekly!=null&&x.e-lastWeekly>144*60)add(x.e,'Weekly rest','inf',`Weekly rest started ${hm(x.e-lastWeekly-144*60)} too late (must start within 6 days of the last one)`);
+        if(gap<2700)add(x.e,'Reduced weekly rest','chk',`Weekly rest of ${hm(gap)} (regular is 45h; a reduced one must be paid back)`);
+        lastWeekly=nx.s;reduced=0;
+      }else{
+        const eff=Math.min(gap,1440-(x.e-x.s));
+        if(eff<540)add(x.e,'Daily rest','inf',`Only ${hm(Math.max(0,eff))} rest within 24 hours of starting (minimum 9h)`);
+        else if(eff<660){reduced++;if(reduced>3)add(x.e,'Daily rest','inf',`Fourth reduced daily rest (${hm(eff)}) since the last weekly rest; only three allowed`)}
+      }
+    }
+  });
+  // 6. weekly and fortnightly driving, weekly working time
+  const ks=Object.keys(weeks).map(Number).sort((a,b)=>a-b);
+  ks.forEach((k,j)=>{const w=weeks[k];
+    if(w.drv>56*M)add(k,'Weekly driving','inf',`${hm(w.drv)} driving in the week (limit 56h)`);
+    const p=weeks[k-7*1440];if(p&&p.drv+w.drv>90*M)add(k,'Fortnightly driving','inf',`${hm(p.drv+w.drv)} driving over two weeks (limit 90h)`);
+    if(w.work>60*M)add(k,'Weekly working time','inf',`${hm(w.work)} worked in the week (limit 60h)`);
+  });
+  // 48h average over the last 17 weeks of data
+  const last17=ks.slice(-17),avg=last17.length?last17.reduce((t,k)=>t+weeks[k].work,0)/last17.length:0;
+  return{out:out.sort((a,b)=>b.at-a.at),weeks,avg};
+}
+
+function tachoToShift(x){
+  const a=new Date(x.s*60000),b=new Date(x.e*60000),hh=d=>pad(d.getHours())+':'+pad(d.getMinutes()),h=a.getHours();
+  return{id:'t'+x.s,tk:x.s,drv:x.drv||0,wk:x.wk||0,date:ds(a),type:(h<3||h>=14)?'air':'day',start:hh(a),end:hh(b),brk:x.brk,miles:Math.round(x.km*0.621371),fuel:0,reg:x.reg,extra:0,notes:'',r:{...S.set}};
+}
+function drawT(){
+  const box=$('tprev');if(!box||!T)return;
+  const{all,fresh}=T;
+  if(!all.length){box.innerHTML='<p class="err">No finished shifts found in that file.</p>';return}
+  const L=[...fresh].sort((a,b)=>a.tk<b.tk?1:-1);
+  const tot=fresh.reduce((t,s)=>t+calc(s).total,0);
+  box.innerHTML=`<p style="margin:14px 0 6px"><b>${all.length} shifts</b> on the card, ${fmtD(all[0].date,{day:'numeric',month:'short'})} – ${fmtD(all[all.length-1].date,{day:'numeric',month:'short',year:'numeric'})}. <b>${fresh.length} new</b>, worth ${gbp(tot)}.</p>
+  ${fresh.length?`<p class="meta" style="margin-top:0">Overnight shifts start as <b>Airport night</b>. Use the dropdown on any shift to change it.</p>
+  <div class="btns"><button class="btn p" id="taddall">Add ${fresh.length} shift${fresh.length===1?'':'s'}</button><button class="btn" id="tcanc">Cancel</button></div>
+  <div class="list" style="margin-top:12px">${L.map((s,i)=>{const c=calc(s);return `<div class="sh ${s.type}" style="cursor:default;--i:${i}"><div class="dt"><small>${fmtD(s.date,{weekday:'short'})}</small><b>${pd(s.date).getDate()}</b><small>${fmtD(s.date,{month:'short'})}</small></div>
+  <div><div><select class="tsel ${s.type}" data-tt="${esc(s.id)}" aria-label="Shift type">${['day','night','air'].map(t=>`<option value="${t}" ${s.type===t?'selected':''}>${TN[t]}</option>`).join('')}</select><span style="white-space:nowrap">${esc(s.start)}–${esc(s.end)}</span></div><div class="meta">${hrs(c.worked)} worked · ${s.brk}m breaks${s.miles?' · '+s.miles+' mi':''}${s.reg?' · '+esc(s.reg):''}</div></div>
+  <div class="pay">${gbp(c.tax)}${c.free?'<small>+'+gbp(c.free)+' tax-free</small>':''}</div></div>`}).join('')}</div>`:'<p class="meta">Everything on this card is already in your log.</p>'}`;
+}
+async function readDDD(file){
+  const box=$('tprev');box.innerHTML='<p class="meta">Reading card…</p>';
+  try{
+    const raw=parseDDD(await file.arrayBuffer());const R=checkRules(raw.seg,raw);
+    if(raw.length){const from=raw[0].s,old=(S.hours&&S.hours.items||[]).filter(o=>o.at<from),oldS=(S.hours&&S.hours.sus||[]).filter(o=>o[0]<from),oldW=Object.fromEntries(Object.entries(S.hours&&S.hours.weeks||{}).filter(([k])=>+k<from-10080));
+      S.hours={to:raw[raw.length-1].e,from:Math.min(from,(S.hours&&S.hours.from)||from),avg:R.avg,weeks:{...oldW,...R.weeks},items:[...R.out,...old],sus:[...raw.sus,...oldS]};
+      for(const s of S.shifts){const m=raw.find(x=>x.s===s.tk);if(m){s.drv=m.drv;s.wk=m.wk}}save()}
+    const sh=raw.map(tachoToShift);
+    const have=S.shifts.filter(s=>!s.sample);
+    const dup=x=>have.some(s=>s.tk===x.tk||(s.date===x.date&&Math.abs(mins(s.start)-mins(x.start))<=30));
+    T={all:sh,fresh:sh.filter(x=>!dup(x))};drawT();
+  }catch(e){box.innerHTML='<p class="err">Couldn’t read that file. Make sure it’s the driver card download (.DDD) from Driver Card Reader Pro+.</p>'}
+}
+
+let F=null;
+function openForm(id){
+  const s=id?S.shifts.find(x=>x.id===id):null;
+  const last=[...S.shifts].reverse().find(x=>x.reg);
+  F=s?{...s}:{id:'s'+Date.now(),date:TODAY,type:'day',start:'06:00',end:'16:00',brk:45,miles:'',fuel:'',reg:last?last.reg:'',extra:'',notes:'',touched:false,isNew:true};
+  drawForm();$('sheetbg').classList.add('open');setTimeout(()=>$('f_date')&&$('f_date').focus(),50);
+}
+function drawForm(){
+  const c=calc({...F,r:F.r||S.set});
+  $('sheet').innerHTML=`<h2><span id="ftitle">${F.isNew?'Add shift':'Edit shift'}</span><button class="x" id="fx" aria-label="Close">×</button></h2>
+  <form class="form" id="ff">
+  <label>Shift type<select name="type" id="f_type" class="ftype ${F.type}">${['day','night','air'].map(t=>`<option value="${t}" ${F.type===t?'selected':''}>${TN[t]}</option>`).join('')}</select></label>
+  <label>Date<input id="f_date" name="date" type="date" value="${esc(F.date)}" required></label>
+  <div class="row"><label>Start<input name="start" type="time" value="${esc(F.start)}" required></label><label>Finish<input name="end" type="time" value="${esc(F.end)}" required></label></div>
+  <div class="row"><label>Break (mins)<input name="brk" type="number" min="0" inputmode="numeric" value="${esc(F.brk)}"></label><label>Miles<input name="miles" type="number" min="0" inputmode="decimal" value="${esc(F.miles)}"></label></div>
+  <div class="row"><label>Fuel (litres)<input name="fuel" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(F.fuel)}"></label><label>Vehicle reg<input name="reg" value="${esc(F.reg)}" autocapitalize="characters"></label></div>
+  <label>Extra pay (£, taxable)<input name="extra" type="number" step="0.01" inputmode="decimal" value="${esc(F.extra)}"></label>
+  <label>Notes<textarea name="notes">${esc(F.notes)}</textarea></label>
+  <div class="preview" aria-live="polite"><span>${hrs(c.worked)} worked${F.type!=='day'?' · paid '+(F.r||S.set).nh+'h':''}${c.free?' · +'+gbp(c.free)+' tax-free':''}</span><b>${gbp(c.total)}</b></div>
+  <div class="btns"><button class="btn p" type="submit">${F.isNew?'Add shift':'Save changes'}</button>${F.isNew?'':'<button class="btn d" type="button" id="fdel">Delete</button>'}</div>
+  <div id="fconf"></div></form>`;
+}
+function readForm(){
+  const f=$('ff');if(!f)return;const d=new FormData(f);
+  for(const k of ['date','start','end','brk','miles','fuel','reg','extra','notes'])F[k]=d.get(k)??'';
+  F.reg=String(F.reg).toUpperCase();
+}
+function closeForm(){$('sheetbg').classList.remove('open');F=null}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='prev'){wk=addD(wk,-7);render();slide(-1)}
+  else if(t.id==='next'){wk=addD(wk,7);render();slide(1)}
+  else if(t.id==='thisw'){wk=mon(TODAY);render()}
+  else if(t.id==='add'){openForm()}
+  else if(t.id==='gotacho'){view='tacho';renderView();const f=$('ddd');if(f)f.click();$('view').scrollIntoView({behavior:'smooth'})}
+  else if(t.classList.contains('tab')){view=t.dataset.v;renderView()}
+  else if(t.dataset.id&&!t.closest('#sheet')){openForm(t.dataset.id)}
+  else if(t.dataset.w){wk=t.dataset.w;view='week';render();window.scrollTo({top:0})}
+  else if(t.id==='clrs'){S.shifts=S.shifts.filter(s=>!s.sample);save()}
+  else if(t.id==='fx'){closeForm()}
+  else if(t.id==='fdel'){$('fconf').innerHTML='<div class="note"><span>Delete this shift?</span><button class="btn d" type="button" id="fdel2">Yes, delete</button><button class="btn" type="button" id="fkeep">Keep</button></div>'}
+  else if(t.id==='fkeep'){$('fconf').innerHTML=''}
+  else if(t.id==='fdel2'){S.shifts=S.shifts.filter(s=>s.id!==F.id);closeForm();save()}
+  else if(t.id==='csv'){dlFile('shift-log.csv',csv(),'text/csv');$('expmsg').textContent='Saved shift-log.csv to Downloads.'}
+  else if(t.id==='backup'){dlFile('shift-log-backup-'+TODAY+'.json',JSON.stringify(S),'application/json');$('expmsg').textContent='Backup saved to Downloads.'}
+  else if(t.id==='tcanc'){T=null;$('tprev').innerHTML=''}
+  else if(t.id==='taddall'&&T){S.shifts=S.shifts.filter(s=>!s.sample);const n=T.fresh.length;S.shifts.push(...T.fresh);const last=T.fresh.map(s=>s.date).sort().pop();T=null;if(last)wk=mon(last);view='week';save()}
+  else if(t.id==='copy'){navigator.clipboard.writeText(csv()).then(()=>$('expmsg').textContent='Copied — paste into Sheets or Excel.',()=>$('expmsg').textContent='Couldn’t copy here.')}
+});
+$('sheetbg').addEventListener('click',e=>{if(e.target.id==='sheetbg')closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&F)closeForm()});
+document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.shifts)||!d.set)throw 0;S=d;save();$('expmsg').textContent='Restored '+S.shifts.length+' shifts.'}).catch(()=>{$('expmsg').textContent='That isn’t a Shift Log backup file.'});return}
+  if(e.target.id==='f_type'&&F){const ty=e.target.value;readForm();if(F.isNew&&!F.touched)Object.assign(F,ty==='day'?{start:'06:00',end:'16:00'}:{start:'20:00',end:'06:00'});F.type=ty;drawForm()}else if(e.target.id==='ddd'&&e.target.files[0])readDDD(e.target.files[0]);else if(e.target.dataset.tt&&T){const s=T.fresh.find(x=>x.id===e.target.dataset.tt);if(s){s.type=e.target.value;const y=window.scrollY;drawT();window.scrollTo(0,y)}}});
+document.addEventListener('input',e=>{
+  if(!e.target.closest('#ff'))return;
+  if(e.target.name==='start'||e.target.name==='end')F.touched=true;
+  readForm();const c=calc({...F,r:F.r||S.set});
+  const p=document.querySelector('.preview');if(p)p.innerHTML=`<span>${hrs(c.worked)} worked${F.type!=='day'?' · paid '+(F.r||S.set).nh+'h':''}${c.free?' · +'+gbp(c.free)+' tax-free':''}</span><b>${gbp(c.total)}</b>`;
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='ff'){
+    readForm();if(!F.date||!F.start||!F.end)return;
+    const s={id:F.id,date:F.date,type:F.type,start:F.start,end:F.end,brk:+F.brk||0,miles:+F.miles||0,fuel:+F.fuel||0,reg:String(F.reg).trim(),extra:+F.extra||0,notes:String(F.notes).trim(),r:F.r||{...S.set}};
+    const i=S.shifts.findIndex(x=>x.id===s.id);if(i>=0)S.shifts[i]=s;else S.shifts.push(s);
+    wk=mon(s.date);view='week';closeForm();save();
+  }else if(e.target.id==='setf'){
+    const d=new FormData(e.target),n=k=>Math.max(0,parseFloat(d.get(k))||0);
+    S.set={day:n('day'),night:n('night'),nh:n('nh'),air:n('air'),bu:d.get('bu')==='on',limit:n('limit')||60};
+    save();const m=$('setmsg');if(m)m.textContent='Rates saved.';
+  }
+});
+
+render();addEventListener('resize',moveTab);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});setInterval(()=>{const n=document.querySelector('.now');if(n){const d=new Date();n.style.left=(d.getHours()*60+d.getMinutes())/14.4+'%'}},60000);
+if(window.claude&&claude.use)claude.use('artifact').then(a=>{art=a;if(a)setStatus(S.rev>1?'Saved':'Ready')});
+}
+</script>
+</body>
+</html>
