@@ -518,11 +518,22 @@ function openForm(id){
   F=s?{...s}:{id:'s'+Date.now(),date:TODAY,type:'day',start:'06:00',end:'16:00',brk:45,miles:'',fuel:'',reg:last?last.reg:'',extra:'',notes:'',touched:false,isNew:true};
   drawForm();$('sheetbg').classList.add('open');setTimeout(()=>$('f_date')&&$('f_date').focus(),50);
 }
+function drawSD(){
+  const hv=(F.hours===undefined||F.hours==='')?sdHours():F.hours,rv=(F.rate===undefined||F.rate==='')?sdRate():F.rate;
+  $('sheet').innerHTML=`<h2><span id="ftitle">Add stand-down</span><button class="x" id="fx" aria-label="Close">×</button></h2>
+  <form class="form" id="ff">
+  <label>Shift type<select name="type" id="f_type" class="ftype">${['day','night','air'].map(t=>`<option value="${t}">${TN[t]}</option>`).join('')}<option value="sd" selected>Stand-down (cancelled shift)</option></select></label>
+  <label>Date of the cancelled shift<input id="f_date" name="date" type="date" value="${esc(F.date)}" required></label>
+  <div class="row"><label>Paid hours<input name="hours" type="number" step="0.25" min="0" inputmode="decimal" value="${esc(hv)}"></label><label>Rate (£/hour)<input name="rate" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(rv)}"></label></div>
+  <div class="preview" aria-live="polite"><span>Stand-down · taxable · not counted as hours worked</span><b>${gbp((+hv||0)*(+rv||0))}</b></div>
+  <div class="btns"><button class="btn p" type="submit">Add stand-down</button></div></form>`;
+}
 function drawForm(){
+  if(F.type==='sd'){drawSD();return}
   const c=calc({...F,r:F.r||S.set});
   $('sheet').innerHTML=`<h2><span id="ftitle">${F.isNew?'Add shift':'Edit shift'}</span><button class="x" id="fx" aria-label="Close">×</button></h2>
   <form class="form" id="ff">
-  <label>Shift type<select name="type" id="f_type" class="ftype ${F.type}">${['day','night','air'].map(t=>`<option value="${t}" ${F.type===t?'selected':''}>${TN[t]}</option>`).join('')}</select></label>
+  <label>Shift type<select name="type" id="f_type" class="ftype ${F.type}">${['day','night','air'].map(t=>`<option value="${t}" ${F.type===t?'selected':''}>${TN[t]}</option>`).join('')}${F.isNew?'<option value="sd">Stand-down (cancelled shift)</option>':''}</select></label>
   <label>Date<input id="f_date" name="date" type="date" value="${esc(F.date)}" required></label>
   <div class="row"><label>Start<input name="start" type="time" value="${esc(F.start)}" required></label><label>Finish<input name="end" type="time" value="${esc(F.end)}" required></label></div>
   <div class="row"><label>Break (mins)<input name="brk" type="number" min="0" inputmode="numeric" value="${esc(F.brk)}"></label><label>Miles<input name="miles" type="number" min="0" inputmode="decimal" value="${esc(F.miles)}"></label></div>
@@ -535,7 +546,7 @@ function drawForm(){
 }
 function readForm(){
   const f=$('ff');if(!f)return;const d=new FormData(f);
-  for(const k of ['date','start','end','brk','miles','fuel','reg','extra','notes'])F[k]=d.get(k)??'';
+  for(const k of ['date','start','end','brk','miles','fuel','reg','extra','notes','hours','rate'])if(d.has(k))F[k]=d.get(k);
   F.reg=String(F.reg).toUpperCase();
 }
 function closeForm(){$('sheetbg').classList.remove('open');F=null}
@@ -571,6 +582,7 @@ document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.file
   if(e.target.id==='f_type'&&F){const ty=e.target.value;readForm();if(F.isNew&&!F.touched)Object.assign(F,ty==='day'?{start:'06:00',end:'16:00'}:{start:'20:00',end:'06:00'});F.type=ty;drawForm()}else if(e.target.id==='ddd'&&e.target.files[0])readDDD(e.target.files[0]);else if(e.target.dataset.tt&&T){const s=T.fresh.find(x=>x.id===e.target.dataset.tt);if(s){s.type=e.target.value;const y=window.scrollY;drawT();window.scrollTo(0,y)}}});
 document.addEventListener('input',e=>{
   if(!e.target.closest('#ff'))return;
+  if(F&&F.type==='sd'){readForm();const p=document.querySelector('.preview b');if(p)p.textContent=gbp((+F.hours||0)*(+F.rate||0));return}
   if(e.target.name==='start'||e.target.name==='end')F.touched=true;
   readForm();const c=calc({...F,r:F.r||S.set});
   const p=document.querySelector('.preview');if(p)p.innerHTML=`<span>${hrs(c.worked)} worked${F.type!=='day'?' · paid '+(F.r||S.set).nh+'h':''}${c.free?' · +'+gbp(c.free)+' tax-free':''}</span><b>${gbp(c.total)}</b>`;
@@ -578,7 +590,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='ff'){
-    readForm();if(!F.date||!F.start||!F.end)return;
+    readForm();
+    if(F.type==='sd'){if(!F.date)return;standdowns().push({id:'sd'+Date.now(),date:F.date,hours:+F.hours||0,rate:+F.rate||0});wk=mon(F.date);view='week';closeForm();save();return}if(!F.date||!F.start||!F.end)return;
     const s={id:F.id,date:F.date,type:F.type,start:F.start,end:F.end,brk:+F.brk||0,miles:+F.miles||0,fuel:+F.fuel||0,reg:String(F.reg).trim(),extra:+F.extra||0,notes:String(F.notes).trim(),r:F.r||{...S.set}};
     const i=S.shifts.findIndex(x=>x.id===s.id);if(i>=0)S.shifts[i]=s;else S.shifts.push(s);
     wk=mon(s.date);view='week';closeForm();save();
