@@ -152,12 +152,22 @@ textarea{min-height:70px;resize:vertical}
 @keyframes inR{from{transform:translateX(14px);opacity:.2}}
 @media(max-width:720px){.sign{padding-top:18px;padding-bottom:20px}.hero{grid-template-columns:minmax(0,1fr);gap:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tacho{padding:13px}.wk{margin:18px 0 12px}main{padding-top:18px}.tabs{width:100%;margin-bottom:18px}.tab{padding:8px 11px;font-size:12px}.big{font-size:52px}}
 @media(max-width:480px){.stats{gap:7px}.stat{padding:10px 9px}.stat b{font-size:16px}.stat small{font-size:11px}.trow,.ticks{grid-template-columns:28px minmax(0,1fr);gap:6px}.sh{grid-template-columns:40px minmax(0,1fr) auto;gap:9px;padding:11px 10px}.chip{margin-right:4px;font-size:10px}.pay{font-size:14px}.meta{font-size:11px}.row{grid-template-columns:1fr}.ov{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ov .stat b{font-size:15px}.fab{right:16px}}
+#sSd{background:var(--amber)}
+.themeb{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;transition:background .15s,transform .2s}
+.themeb svg{width:17px;height:17px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}.themeb:active svg{transform:rotate(40deg) scale(.9)}
+.trow.sd span{color:var(--amber);font-weight:750}
+.sdmark{position:absolute;top:2px;bottom:2px;left:83.3%;right:0;border-radius:4px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amber) 55%,transparent) 0 4px,transparent 4px 8px);border:1px dashed var(--amber);animation:sweep .55s both}
+.sh.sdc{border-left-color:var(--amber)}.chip.sdx{background:light-dark(#fff3d8,#3a2c10);color:light-dark(#946000,#f3c56b)}
+.sdnote{display:grid;gap:8px;border-left:3px solid var(--amber)}
+.sdrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.sdrow span{font-weight:700;flex:1 1 140px}.sdrow .btn{min-height:36px;padding:0 12px;font-size:12px;flex:none}
+.sdrm{background:none;border:0;color:var(--mute);font-size:12px;font-weight:650;text-decoration:underline;padding:4px 0;margin-top:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="sign"><div class="wrap">
-  <div class="top"><h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.6"/></svg></span>Shift Log</h1><span class="pill" id="status">Ready</span>
+  <div class="top"><h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.6"/></svg></span>Shift Log</h1><span class="pill" id="status">Ready</span><button class="themeb" id="themeb" type="button" aria-label="Switch theme"></button>
   <button class="tbtn" id="gotacho"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>Import tacho file</button></div>
   <div class="wk"><button class="ib" id="prev" aria-label="Previous week">‹</button><b id="wklabel"></b><button class="ib sm" id="thisw">This week</button><button class="ib" id="next" aria-label="Next week">›</button></div>
   <div class="hero" id="hero">
@@ -165,7 +175,7 @@ textarea{min-height:70px;resize:vertical}
       <span class="bt">Week pay</span>
       <div class="big" id="total">£0.00</div>
       <div class="delta" id="delta"></div>
-      <div class="split" aria-hidden="true"><i id="sTax"></i><i id="sFree"></i></div>
+      <div class="split" aria-hidden="true"><i id="sTax"></i><i id="sSd"></i><i id="sFree"></i></div>
       <div class="sub" id="split"></div>
       <div class="stats" id="stats"></div>
     </div>
@@ -173,7 +183,7 @@ textarea{min-height:70px;resize:vertical}
       <div class="tachoh"><b>When you worked</b><span id="tsum"></span></div>
       <div id="rows"></div>
       <div class="ticks"><span></span><div><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
-      <div class="key"><span><i style="background:var(--day)"></i>Day</span><span><i style="background:var(--night)"></i>Night</span><span><i style="background:var(--air)"></i>Airport night</span></div>
+      <div class="key"><span><i style="background:var(--day)"></i>Day</span><span><i style="background:var(--night)"></i>Night</span><span><i style="background:var(--air)"></i>Airport night</span><span><i style="background:var(--amber)"></i>Stand-down</span></div>
     </div>
   </div>
 </div></header>
@@ -190,7 +200,7 @@ textarea{min-height:70px;resize:vertical}
 <button class="fab" id="add">+ Add shift</button>
 <div class="sheetbg" id="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ftitle" id="sheet"></div></div>
 
-<script type="application/json" id="state">{"rev":1,"set":{"day":15,"night":20,"nh":10,"air":43,"bu":true,"limit":60},"shifts":[]}</script>
+<script type="application/json" id="state">{"rev":1,"set":{"day":15,"night":20,"nh":10,"air":43,"bu":true,"limit":60,"standdownHours":8,"standdownRate":20},"shifts":[],"standdowns":[]}</script>
 <script>
 {
 const SNAP=(()=>{const r=document.documentElement.cloneNode(true);for(const a of [...r.attributes])if(a.name!=='lang')r.removeAttribute(a.name);r.querySelectorAll('script[src],style[media="not all"]').forEach(n=>n.remove());return '<!DOCTYPE html>\n'+r.outerHTML})();
@@ -207,6 +217,11 @@ const TN={day:'Day',night:'Night',air:'Airport night'};
 const fmtD=(s,o)=>pd(s).toLocaleDateString('en-GB',o);
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const TODAY=ds(new Date());
+const SUN='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"/></svg>';
+let theme=null;try{theme=localStorage.getItem('shiftlog-theme')}catch(e){}
+const sysDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function isDark(){const r=document.documentElement.dataset.theme;return theme?theme==='dark':r?r==='dark':sysDark()}
+function applyTheme(){const dark=isDark();if(theme)document.documentElement.dataset.theme=theme;const b=document.getElementById('themeb');if(b){b.innerHTML=dark?SUN:MOON;b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode')}}
 
 let S=JSON.parse($('state').textContent);
 try{const l=JSON.parse(localStorage.getItem('shiftlog')||'null');if(l&&l.rev>S.rev)S=l}catch(e){}
@@ -221,6 +236,19 @@ function calc(s){
   return{a,b,dur,worked,tax,free,total:tax+free};
 }
 function weekShifts(w){const e=addD(w,6);return S.shifts.filter(s=>s.date>=w&&s.date<=e).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start))}
+function standdowns(){if(!Array.isArray(S.standdowns))S.standdowns=[];return S.standdowns}
+const sdHours=()=>+((S.set||{}).standdownHours??8),sdRate=()=>+((S.set||{}).standdownRate??20);
+const sdPay=x=>(+(x.hours??sdHours()))*(+(x.rate??sdRate()));
+function weekSD(w){const e=addD(w,6);return standdowns().filter(x=>x.date>=w&&x.date<=e)}
+function weekPay(w){const t=sum(weekShifts(w)),sp=weekSD(w).reduce((n,x)=>n+sdPay(x),0);return{t,sp,tot:t.tax+t.free+sp}}
+function possibleSD(){
+  const N=S.shifts.filter(s=>!s.sample&&(s.type==='night'||s.type==='air')).sort((a,b)=>a.date.localeCompare(b.date)),found=[];
+  for(let i=0;i<N.length-1;i++){const a=N[i],b=N[i+1],gap=Math.round((pd(b.date)-pd(a.date))/864e5);
+    if(gap<2||gap>3)continue;
+    for(let n=1;n<gap;n++){const date=addD(a.date,n),dow=pd(date).getDay();
+      if(dow<=4&&!S.shifts.some(s=>!s.sample&&s.date===date)&&!standdowns().some(x=>x.date===date)&&!(S.dismissedSD||[]).includes(date))found.push(date)}}
+  return found;
+}
 function sum(list){return list.reduce((t,s)=>{const c=calc(s);t.tax+=c.tax;t.free+=c.free;t.h+=c.worked;t.mi+=+s.miles||0;t.fu+=+s.fuel||0;return t},{tax:0,free:0,h:0,mi:0,fu:0})}
 const hrs=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+(m%60?' '+pad(m%60)+'m':'')};
 
@@ -250,14 +278,14 @@ function renderHead(){
   const e=addD(wk,6);
   $('wklabel').textContent=fmtD(wk,{day:'numeric',month:'short'})+' – '+fmtD(e,{day:'numeric',month:'short',year:'numeric'});
   $('thisw').style.visibility=wk===mon(TODAY)?'hidden':'visible';
-  const L=weekShifts(wk),t=sum(L),lim=+S.set.limit||60,pc=Math.min(100,t.h/lim*100),tot=t.tax+t.free;
+  const L=weekShifts(wk),t=sum(L),SD=weekSD(wk),sp=SD.reduce((n,x)=>n+sdPay(x),0),lim=+S.set.limit||60,pc=Math.min(100,t.h/lim*100),tot=t.tax+t.free+sp;
   countTo($('total'),tot);
-  const pt=sum(weekShifts(addD(wk,-7))),ptot=pt.tax+pt.free,dl=$('delta'),df=tot-ptot;
-  if(!L.length){dl.className='delta';dl.textContent='No shifts logged this week'}
+  const ptot=weekPay(addD(wk,-7)).tot,dl=$('delta'),df=tot-ptot;
+  if(!L.length&&!SD.length){dl.className='delta';dl.textContent='No shifts logged this week'}
   else if(ptot<=0){dl.className='delta';dl.textContent='Nothing logged the week before'}
   else{dl.className='delta '+(df>=0?'up':'down');dl.textContent=(df>=0?'▲ ':'▼ ')+gbp(Math.abs(df))+(df>=0?' more':' less')+' than last week'}
-  $('sTax').style.width=(tot?t.tax/tot*100:0)+'%';$('sFree').style.width=(tot?t.free/tot*100:0)+'%';
-  $('split').innerHTML='<span><i class="dot" style="background:var(--blue)"></i><b>'+gbp(t.tax)+'</b> taxable</span> · <span><i class="dot" style="background:var(--air)"></i><b>'+gbp(t.free)+'</b> tax-free</span>';
+  $('sTax').style.width=(tot?t.tax/tot*100:0)+'%';$('sSd').style.width=(tot?sp/tot*100:0)+'%';$('sFree').style.width=(tot?t.free/tot*100:0)+'%';
+  $('split').innerHTML='<span><i class="dot" style="background:var(--blue)"></i><b>'+gbp(t.tax)+'</b> taxable</span> · <span><i class="dot" style="background:var(--air)"></i><b>'+gbp(t.free)+'</b> tax-free</span>'+(sp?' · <span><i class="dot" style="background:var(--amber)"></i><b>'+gbp(sp)+'</b> stand-down</span>':'');
   const drv=L.reduce((a,s)=>a+(+s.drv||0),0);
   $('stats').innerHTML=`<div class="stat"><small>Hours worked</small><b>${hrs(t.h)}</b><div class="hbar ${t.h>lim?'over':''}"><i style="width:${pc}%"></i></div></div><div class="stat"><small>Driving</small><b>${drv?hrs(drv/60):'–'}</b></div><div class="stat"><small>Shifts</small><b>${L.length}</b></div><div class="stat"><small>Miles</small><b>${Math.round(t.mi).toLocaleString('en-GB')}</b></div>`;
   $('tsum').textContent=L.length?hrs(t.h)+' across '+L.length+' shift'+(L.length===1?'':'s'):'';
@@ -270,8 +298,9 @@ function renderHead(){
       const c=calc(s),off=Math.round((pd(s.date)-pd(d))/864e5)*1440,a=c.a+off,b=c.b+off,lo=Math.max(0,a),hi=Math.min(1440,b);
       if(hi>lo)segs+=`<button class="seg ${s.type}" data-id="${esc(s.id)}" style="left:${lo/14.4}%;width:${(hi-lo)/14.4}%;--r:${i}" aria-label="${TN[s.type]} shift ${esc(s.start)} to ${esc(s.end)}"></button>`;
     }
+    const isSD=SD.some(x=>x.date===d);if(isSD)segs+=`<span class="sdmark" style="--r:${i}" title="Stand-down"></span>`;
     if(d===TODAY)segs+=`<span class="now" style="left:${nowM/14.4}%" title="Now"></span>`;
-    html+=`<div class="trow ${d===TODAY?'today':''}"><span>${DN[i]}</span><div class="track">${segs}</div></div>`;
+    html+=`<div class="trow ${d===TODAY?'today':''}${isSD?' sd':''}"><span>${DN[i]}</span><div class="track">${segs}</div></div>`;
   }
   $('rows').innerHTML=html;
 }
@@ -297,8 +326,11 @@ function renderView(){
     <div id="tprev"></div></div>`;
     if(T)drawT();
   }else if(view==='week'){
-    const L=weekShifts(wk);
-    v.innerHTML=sampleNote+`<h2>${L.length?'Shifts this week':'No shifts logged this week'}</h2>`+(L.length?`<div class="list">${L.map((s,i)=>card(s,i)).join('')}</div>`:`<div class="empty">Tap <b>+ Add shift</b> after each shift. Pay, hours and miles add up automatically.</div>`);
+    const L=weekShifts(wk),SD=weekSD(wk),cand=possibleSD().filter(d=>d>=wk&&d<=addD(wk,6));
+    const sug=cand.length?`<div class="note sdnote"><div><b>Possible stand-down</b><div>${cand.length===1?'There’s a gap':'There are gaps'} between your night shifts on a Sunday–Thursday. If a shift was cancelled, add it as a paid stand-down. If it was leave or a day off, tap Not stand-down.</div></div>${cand.map(d=>`<div class="sdrow"><span>${fmtD(d,{weekday:'short',day:'numeric',month:'short'})} · ${gbp(sdHours()*sdRate())}</span><button class="btn p" data-sd-add="${d}">Add stand-down</button><button class="btn" data-sd-no="${d}">Not stand-down</button></div>`).join('')}</div>`:'';
+    const items=[...L.map(s=>({d:s.date+s.start,h:s})),...SD.map(x=>({d:x.date+'99',x}))].sort((a,b)=>a.d.localeCompare(b.d));
+    const sdCard=(x,i)=>`<div class="sh sdc" style="--i:${i}"><div class="dt"><small>${fmtD(x.date,{weekday:'short'})}</small><b>${pd(x.date).getDate()}</b></div><div><div><span class="chip sdx">Stand-down</span><span class="tm">${+(x.hours??sdHours())}h paid</span></div><div class="meta">Cancelled night shift · not counted as hours worked</div><button class="sdrm" data-sd-rm="${esc(x.id)}">Remove</button></div><div class="pay">${gbp(sdPay(x))}<small style="color:var(--mute)">taxable</small></div></div>`;
+    v.innerHTML=sampleNote+sug+`<h2>${items.length?'Shifts this week':'No shifts logged this week'}</h2>`+(items.length?`<div class="list">${items.map((o,i)=>o.h?card(o.h,i):sdCard(o.x,i)).join('')}</div>`:`<div class="empty">Tap <b>+ Add shift</b> after each shift. Pay, hours and miles add up automatically.</div>`);
   }else if(view==='hours'){
     const H=S.hours;
     if(!H){v.innerHTML='<h2>Hours &amp; rules</h2><div class="empty">Import a tacho file to see your driving hours and any rule breaks.</div>';return}
@@ -318,16 +350,16 @@ function renderView(){
     ${chk.length?`<h2 style="margin-top:22px">${chk.length} thing${chk.length===1?'':'s'} to check</h2><p class="meta" style="margin-top:0">Allowed, but with conditions attached.</p>${chk.map(item).join('')}`:''}
     <p class="hint" style="margin-top:18px">Checked from your card against the GB drivers' hours rules (daily and weekly driving, 4h 30m breaks, daily and weekly rest) and road transport working time rules (60-hour week, 48-hour average, breaks, night work). This is a guide, not an official analysis: it only sees what's on your card, and doesn't know about ferry or train crossings, emergencies, or exemptions. Your company's tacho analysis is the official record.</p>`;
   }else if(view==='history'){
-    const ws=[...new Set(S.shifts.map(s=>mon(s.date)))].sort().reverse();
+    const ws=[...new Set([...S.shifts.map(s=>mon(s.date)),...standdowns().map(x=>mon(x.date))])].sort().reverse();
     if(!ws.length){v.innerHTML=sampleNote+'<h2>All weeks</h2><div class="empty">Nothing logged yet.</div>';return}
-    const W=ws.map(w=>{const L=weekShifts(w),t=sum(L);return{w,L,t,tot:t.tax+t.free}});
+    const W=ws.map(w=>{const L=weekShifts(w),p=weekPay(w);return{w,L,t:p.t,sp:p.sp,nsd:weekSD(w).length,tot:p.tot}});
     const ty=(()=>{const d=pd(TODAY),y=d.getFullYear(),st=new Date(y,3,6);return ds(d>=st?st:new Date(y-1,3,6))})();
-    const tyS=S.shifts.filter(s=>s.date>=ty),tyT=sum(tyS),avg=W.reduce((a,x)=>a+x.tot,0)/W.length,best=W.reduce((a,x)=>x.tot>a.tot?x:a,W[0]);
+    const tyS=S.shifts.filter(s=>s.date>=ty),tyT=sum(tyS),tySD=standdowns().filter(x=>x.date>=ty).reduce((n,x)=>n+sdPay(x),0),avg=W.reduce((a,x)=>a+x.tot,0)/W.length,best=W.reduce((a,x)=>x.tot>a.tot?x:a,W[0]);
     const last=[];for(let k=15;k>=0;k--){const w=addD(mon(TODAY),-7*k);const f=W.find(x=>x.w===w);last.push({w,tot:f?f.tot:0})}
     const mx=Math.max(...last.map(x=>x.tot),1);
     const chart=`<div class="card" style="margin-bottom:14px"><div class="tachoh"><b>Last 16 weeks</b><span>tap a bar to open that week</span></div><div class="chart">${last.map((x,i)=>{const hp=x.tot/mx*100;return `<button data-w="${x.w}" class="${x.w===wk?'cur':''}" aria-label="Week of ${fmtD(x.w,{day:'numeric',month:'short'})}: ${gbp(x.tot)}" style="--h:${hp}%"><em>${x.tot?'£'+Math.round(x.tot):''}</em><i style="height:${Math.max(x.tot?3:0,hp)}%;--i:${i}"></i></button>`}).join('')}</div><div class="cx"><span>${fmtD(last[0].w,{day:'numeric',month:'short'})}</span><span>This week</span></div></div>`;
-    const rows=W.map((x,i)=>`<button class="wkrow" data-w="${x.w}" style="--i:${i}"><b>w/c ${fmtD(x.w,{day:'numeric',month:'short',year:'numeric'})}</b><div class="pay">${gbp(x.tot)}${x.t.free?'<small>incl. '+gbp(x.t.free)+' tax-free</small>':''}</div><span class="meta">${x.L.length} shift${x.L.length===1?'':'s'} · ${hrs(x.t.h)} · ${Math.round(x.t.mi)} mi</span></button>`).join('');
-    v.innerHTML=sampleNote+`<h2>Earnings</h2><div class="ov"><div class="stat"><small>Tax year so far</small><b>${gbp(tyT.tax+tyT.free)}</b></div><div class="stat"><small>Average week</small><b>${gbp(avg)}</b></div><div class="stat"><small>Best week</small><b>${gbp(best.tot)}</b></div></div>${chart}<h2>All weeks</h2><div class="list">${rows}</div>`;
+    const rows=W.map((x,i)=>`<button class="wkrow" data-w="${x.w}" style="--i:${i}"><b>w/c ${fmtD(x.w,{day:'numeric',month:'short',year:'numeric'})}</b><div class="pay">${gbp(x.tot)}${x.t.free?'<small>incl. '+gbp(x.t.free)+' tax-free</small>':''}</div><span class="meta">${x.L.length} shift${x.L.length===1?'':'s'}${x.nsd?' · '+x.nsd+' stand-down':''} · ${hrs(x.t.h)} · ${Math.round(x.t.mi)} mi</span></button>`).join('');
+    v.innerHTML=sampleNote+`<h2>Earnings</h2><div class="ov"><div class="stat"><small>Tax year so far</small><b>${gbp(tyT.tax+tyT.free+tySD)}</b></div><div class="stat"><small>Average week</small><b>${gbp(avg)}</b></div><div class="stat"><small>Best week</small><b>${gbp(best.tot)}</b></div></div>${chart}<h2>All weeks</h2><div class="list">${rows}</div>`;
   }else{
     const s=S.set;
     v.innerHTML=`<h2>Rates</h2><form class="set" id="setf">
@@ -335,6 +367,8 @@ function renderView(){
     <label>Night rate (£/hour)<input name="night" type="number" step="0.01" min="0" inputmode="decimal" value="${s.night}"></label></div>
     <div class="row"><label>Night shift paid hours<input name="nh" type="number" step="0.25" min="0" inputmode="decimal" value="${s.nh}"></label>
     <label>Airport night allowance (£, tax-free)<input name="air" type="number" step="0.01" min="0" inputmode="decimal" value="${s.air}"></label></div>
+    <div class="row"><label>Stand-down paid hours<input name="standdownHours" type="number" step="0.25" min="0" inputmode="decimal" value="${s.standdownHours??8}"></label>
+    <label>Stand-down rate (£/hour)<input name="standdownRate" type="number" step="0.01" min="0" inputmode="decimal" value="${s.standdownRate??20}"></label></div>
     <label class="chk"><input name="bu" type="checkbox" ${s.bu?'checked':''}>Breaks are unpaid on day shifts</label>
     <label>Weekly hours warning<input name="limit" type="number" min="1" value="${s.limit}"><p class="hint">The hours bar turns red above this. Road transport working-time rules allow up to 60 hours in a single week, averaging 48.</p></label>
     <p class="hint">New rates apply to shifts you add from now on. Shifts already logged keep the rates they were saved with.</p>
@@ -351,7 +385,8 @@ function dlFile(name,data,type){const a=document.createElement('a');a.href=URL.c
 function csv(){
   const h=['Date','Type','Start','End','Break mins','Hours worked','Taxable pay','Tax-free','Total','Miles','Fuel L','Reg','Notes'];
   const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
-  return [h,...[...S.shifts].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(s=>{const c=calc(s);return[s.date,TN[s.type],s.start,s.end,s.brk,c.worked.toFixed(2),c.tax.toFixed(2),c.free.toFixed(2),c.total.toFixed(2),s.miles,s.fuel,s.reg,s.notes]})].map(r=>r.map(q).join(',')).join('\n');
+  const rows=[...S.shifts.map(s=>{const c=calc(s);return[s.date,TN[s.type],s.start,s.end,s.brk,c.worked.toFixed(2),c.tax.toFixed(2),c.free.toFixed(2),c.total.toFixed(2),s.miles,s.fuel,s.reg,s.notes]}),...standdowns().map(x=>[x.date,'Stand-down','','','','0.00',sdPay(x).toFixed(2),'0.00',sdPay(x).toFixed(2),'','','','Cancelled night shift'])].sort((a,b)=>(a[0]+a[2]).localeCompare(b[0]+b[2]));
+  return [h,...rows].map(r=>r.map(q).join(',')).join('\n');
 }
 
 /* ---------- tacho (.DDD driver card) import ---------- */
@@ -507,7 +542,11 @@ function closeForm(){$('sheetbg').classList.remove('open');F=null}
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.id==='prev'){wk=addD(wk,-7);render();slide(-1)}
+  if(t.id==='themeb'){theme=isDark()?'light':'dark';try{localStorage.setItem('shiftlog-theme',theme)}catch(e){}applyTheme()}
+  else if(t.dataset.sdAdd){standdowns().push({id:'sd'+Date.now(),date:t.dataset.sdAdd,hours:sdHours(),rate:sdRate()});save()}
+  else if(t.dataset.sdNo){(S.dismissedSD=S.dismissedSD||[]).push(t.dataset.sdNo);save()}
+  else if(t.dataset.sdRm){S.standdowns=standdowns().filter(x=>x.id!==t.dataset.sdRm);save()}
+  else if(t.id==='prev'){wk=addD(wk,-7);render();slide(-1)}
   else if(t.id==='next'){wk=addD(wk,7);render();slide(1)}
   else if(t.id==='thisw'){wk=mon(TODAY);render()}
   else if(t.id==='add'){openForm()}
@@ -545,12 +584,12 @@ document.addEventListener('submit',e=>{
     wk=mon(s.date);view='week';closeForm();save();
   }else if(e.target.id==='setf'){
     const d=new FormData(e.target),n=k=>Math.max(0,parseFloat(d.get(k))||0);
-    S.set={day:n('day'),night:n('night'),nh:n('nh'),air:n('air'),bu:d.get('bu')==='on',limit:n('limit')||60};
+    S.set={...S.set,day:n('day'),night:n('night'),nh:n('nh'),air:n('air'),standdownHours:n('standdownHours'),standdownRate:n('standdownRate'),bu:d.get('bu')==='on',limit:n('limit')||60};
     save();const m=$('setmsg');if(m)m.textContent='Rates saved.';
   }
 });
 
-render();addEventListener('resize',moveTab);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});setInterval(()=>{const n=document.querySelector('.now');if(n){const d=new Date();n.style.left=(d.getHours()*60+d.getMinutes())/14.4+'%'}},60000);
+applyTheme();render();addEventListener('resize',moveTab);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});setInterval(()=>{const n=document.querySelector('.now');if(n){const d=new Date();n.style.left=(d.getHours()*60+d.getMinutes())/14.4+'%'}},60000);
 if(window.claude&&claude.use)claude.use('artifact').then(a=>{art=a;if(a)setStatus(S.rev>1?'Saved':'Ready')});
 }
 </script>
